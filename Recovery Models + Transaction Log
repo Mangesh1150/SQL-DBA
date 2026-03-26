@@ -1,0 +1,54 @@
+select name,recovery_model_desc from sys.databases;
+
+create database recoveryLab;
+
+select name,recovery_model_desc from sys.databases where name='recoveryLab';
+
+alter database recoveryLab set recovery full;
+
+use recoveryLab;
+
+create table testlog(id int,name varchar(20));
+
+insert into testlog values(1,'A');
+
+insert into testlog values(4,'d');
+insert into testlog values(2,'b');
+insert into testlog values(3,'c');
+
+select * from testlog;
+
+
+dbcc sqlperf(logspace);
+
+
+alter database recoveryLab set recovery simple;
+
+dbcc sqlperf(logspace)
+
+alter database recoveryLab set recovery full;
+
+dbcc sqlperf(logspace)
+
+
+backup database recoveryLab to disk='C:\DBA\recoveryLab.bak' with init;
+
+insert into testlog values(5,'d');
+insert into testlog values(6,'E');
+
+backup log recoveryLab to disk='C:\DBA\recoverylab.trn';
+
+delete from testlog;
+
+select * from testlog;
+
+use master
+
+use recoveryLab
+
+restore database recoveryLab from disk='C:\DBA\recoveryLab.bak'
+with replace, norecovery;
+
+restore log recoveryLab from disk='C:\DBA\recoverylab.trn'
+with recovery;
+
